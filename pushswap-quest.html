@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>push_swap // 12-day quest</title>
+<meta name="claude:search" content="A gamified 12-day sprint tracker for the 42/1337 push_swap project. Two players, Person A and Person B, check off theory and coding tasks in English or Moroccan Darija, earn XP, ranks and badges, and log operation counts against the 100 and 500 number benchmarks. Dark retro terminal look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0a0e0b;--p:#101712;--b:#22382a;--g:#39ff88;--a:#ffb000;--r:#ff5c5c;--c:#4dd0e1;--t:#cfe8d5;--m:#7d9a86;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--t);font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.w{max-width:1120px;margin:auto;padding:12px}
+.g{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.g{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
+.card{background:var(--p);border:1px solid var(--b);border-radius:6px;padding:12px;margin-bottom:12px}
+h1{font-size:22px;margin:0;color:var(--g);letter-spacing:1px}
+h1 i{display:inline-block;width:10px;height:20px;background:var(--g);vertical-align:-3px;margin-left:4px;animation:bl 1.1s steps(2) infinite}
+@media(prefers-reduced-motion:reduce){h1 i{animation:none}}
+@keyframes bl{50%{opacity:0}}
+h2{font-size:15px;margin:0 0 8px;color:var(--a)}
+h3{font-size:13px;margin:12px 0 4px;color:var(--c)}
+button,input,textarea{font:inherit;color:var(--t);background:#16221a;border:1px solid var(--b);border-radius:4px;padding:6px 10px}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+button.on{border-color:var(--g);color:var(--g);box-shadow:0 0 8px #39ff8855}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sp{flex:1}
+.m{color:var(--m)}
+.bar{height:8px;background:#0b150f;border-radius:4px;overflow:hidden;border:1px solid var(--b)}
+.bar i{display:block;height:100%;background:var(--g)}
+.map{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+@media(max-width:560px){.map{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.n{padding:6px 2px;text-align:center;line-height:1.3}
+.n b{display:block;font-size:16px}
+.n small{display:block;font-size:11px;color:var(--m)}
+.n.done{border-color:var(--g);color:var(--g)}
+.n.cur{border-color:var(--c)}
+.n.lk{opacity:.5}
+.n.bh{border-color:var(--r)}
+.n.sel{outline:2px solid var(--a)}
+.warn{color:var(--r);border:1px solid var(--r);border-radius:4px;padding:4px 8px;margin:6px 0}
+.it{display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-bottom:1px dashed var(--b);cursor:pointer}
+.it.d span.x{color:var(--m);text-decoration:line-through}
+.it input{margin-top:4px;accent-color:#39ff88}
+.it em{margin-left:auto;font-style:normal;color:var(--a);white-space:nowrap}
+.tag{font-size:11px;padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap}
+.tag.A{color:var(--c)}.tag.B{color:var(--a)}.tag.S{color:var(--g)}
+.bg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.bd{text-align:left;opacity:.45;font-size:12px}
+.bd.e{opacity:1;border-color:var(--a);color:var(--a)}
+.bd small{display:block;color:var(--m)}
+.ok{color:var(--g)}.no{color:var(--r)}.md{color:var(--a)}
+.bn{display:grid;grid-template-columns:70px 90px 1fr;gap:8px;align-items:center;margin:8px 0}
+.bn input{width:100%;box-sizing:border-box}
+textarea{width:100%;box-sizing:border-box;height:90px;resize:vertical}
+.ov{position:fixed;inset:0;z-index:20;background:#000c;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px)}
+.dlg{max-width:560px;margin:0 auto}
+.fl{display:grid;gap:4px;margin:8px 0}
+.fl input{width:100%;box-sizing:border-box}
+.ghs{border:1px solid var(--b);border-radius:4px;padding:6px 8px;margin-top:10px;word-break:break-word}
+.ghs.ok{border-color:var(--g)}.ghs.no{border-color:var(--r)}
+.ghw{border:1px solid var(--a);color:var(--a);border-radius:4px;padding:6px 8px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="w" id="app"></div>
+<script>
+var KEY="pswap_quest_v1";
+var UI={en:{sub:"12-day sprint tracker",A:"Person A",B:"Person B",X:"Both / Sync",th:"Theory first",co:"Coding deliverables",sy:"Sync checkpoint",lock:"Locked: finish the previous day first.",bh:"Behind schedule: this day was due on",st:"Sprint start",sr:"Strict unlock",map:"Quest map",day:"Day",xp:"XP",sk:"day streak",nx:"XP to next rank",bdg:"Achievements",bn:"Benchmark tracker",bnn:"Log your best current op count (random numbers).",pass:"PASS",fail:"FAIL",ex:"Export JSON",im:"Import and merge",rs:"Reset all",sure:"Click again to confirm",sync:"Export on one machine, paste the JSON on the other, then Import. Progress is merged, nothing is lost.",imok:"Imported and merged.",imbad:"Invalid JSON.",cp:"Exported. Copied to clipboard if allowed.",up:"LEVEL UP: ",ap:"Approximate score mapping: confirm with your evaluation sheet.",lim:"limit",hm:"Hit",gh:"Sync with GitHub",ghR:"Repository owner",ghN:"Repository name",ghB:"Branch",ghP:"File path",ghK:"Personal access token",ghW:"Warning: the token stays only in this browser's localStorage. Never commit it or paste it in chat. Use a fine-grained token limited to this one repo (Contents: read and write). In a public repo the progress file is public.",push:"Push progress to Git",pull:"Pull from Git",clrT:"Clear token",auto:"Auto-push on change (2.5 s debounce)",cls:"Close",last:"Latest sync",never:"No sync yet.",busy:"Working...",fill:"Fill owner, repo, branch, path and token first.",net:"Request blocked or offline. The hosted preview cannot reach api.github.com: download the HTML file and open it locally.",badf:"The file in the repo is not valid progress JSON.",e401:"Bad or expired token.",e403:"Forbidden: token lacks Contents write access, or rate limit hit.",e404:"Repo or path not found, or the token cannot see this repo.",e404b:"Branch not found.",e409:"Conflict (stale sha). Pull, then push again.",pulled:"Pulled and merged",cleared:"Token cleared.",mrg:"Merge keeps checked tasks, badges and your best (lowest) op counts."},
+da:{sub:"tracker dyal sprint 12 ayyam",A:"Person A",B:"Person B",X:"Juj / Sync",th:"Nadariya lawla",co:"Coding li khass yt3mel",sy:"Checkpoint dyal sync",lock:"Mqfoul: kemmlou nhar li 9bl.",bh:"Mt2khrin: had nhar kan khass ykml f",st:"Bdaya dyal sprint",sr:"Qfel s-sarem",map:"Kharita dyal quests",day:"Nhar",xp:"XP",sk:"ayyam mtwaliyin",nx:"XP l rank jay",bdg:"Injazat",bn:"Benchmark tracker",bnn:"Dkhel a7sen 3adad ops dyalek (numbers random).",pass:"PASS",fail:"FAIL",ex:"Export JSON",im:"Import w merge",rs:"Reset l-koll",sure:"Dghet mera okhra bach t2kked",sync:"Export f machine wa7da, 7ett JSON f lokhra, w dir Import. L-progress kaytmerja w ma kay-dii3 walou.",imok:"T-importa w t-merja.",imbad:"JSON ghalat.",cp:"T-exporta. T-copya l clipboard ila t-sm7.",up:"LEVEL UP: ",ap:"L-score taqribi: t2kkdou mn sheet dyal l-evaluation.",lim:"limit",hm:"Wsslti",gh:"Sync m3a GitHub",ghR:"Owner dyal repo",ghN:"Smiyat repo",ghB:"Branch",ghP:"Path dyal file",ghK:"Personal access token",ghW:"Intibah: token kaybqa ghir f localStorage dyal had browser. Ma t-commitih w ma t7ettouch f chat.St3mlo fine-grained token l repo wa7da b Contents: read and write. F repo public, file dyal progress ykoun public.",push:"Push progress l Git",pull:"Pull mn Git",clrT:"Mse7 token",auto:"Auto-push m3a koll tbdil (2.5 s)",cls:"Sedd",last:"Akhir sync",never:"Mazal ma t3mel sync.",busy:"Kaykhdem...",fill:"3emmer owner, repo, branch, path w token lawla.",net:"Request t-blocka wla offline. Preview mdiyaf ma ymkenlouch ywsel l api.github.com: t7ml file HTML w 7ellouh local.",badf:"File f repo machi progress JSON s7i7.",e401:"Token ghalat wla sala.",e403:"Mamnou3: token ma 3andouch Contents write, wla t3da rate limit.",e404:"Repo wla path ma t2sabch, wla token ma kaychoufch had repo.",e404b:"Branch ma t2sabch.",e409:"Conflict (sha qdim). Dir Pull w men b3d Push.",pulled:"T-pulla w t-merja",cleared:"T-msa7 token.",mrg:"Merge kaybqi tasks l-mchecki, badges w a7sen (l-aqall) 3adad ops."}};
+var D=[
+["Contracts and skeleton","L-3o9ud w skeleton",[
+["S","t","Stack ADT and the 11 ops (hand-simulate the subject example), linked list vs array, Norm limits (25 lines, no for, no globals).","Stack w les 11 ops (jerrbou example dyal subject b yeddikom), linked list vs array, limites dyal Norm (25 lignes, bla for, bla globals)."],
+["B","t","atol with overflow checks; Makefile without relink.","atol m3a overflow; Makefile bla relink."],
+["A","t","malloc/free ownership: who frees a node moved by pb?","malloc/free: chkoun kay-free node li t-dfa3 b pb?"],
+["A","c","stack_init.c + sa sb ss pa pb with counters stored in a ctx struct.","stack_init.c + sa sb ss pa pb m3a counters f struct ctx."],
+["B","c","Makefile + main skeleton + parser v1 (Error on stderr, everything freed).","Makefile + main + parser v1 (Error f stderr, kolchi free)."],
+["S","s","Agree t_node / t_stack / t_ctx, header, git workflow, both logins in the repo. ./push_swap 1 a prints Error.","T9arrou t_node / t_stack / t_ctx, header, git, login dyal juj. ./push_swap 1 a ytl3 Error."]]],
+["Operations, parsing, disorder","Ops, parsing, disorder",[
+["A","t","Rotate and reverse-rotate on a circular list (only the head moves); no-op cases.","Rotate w reverse rotate f circular list (ghir head kaytbeddel); l-7alat bla 3amal."],
+["B","t","Disorder formula with integer-only comparison; rank every value 0..n-1.","Formula dyal disorder b integers; rank l koll value 0..n-1."],
+["A","c","ra rb rr rra rrb rrr, is_sorted, silent variants (for bonus). Replay the 12-op example, 0 leaks on n=0,1,2.","ra rb rr rra rrb rrr, is_sorted, silent variants (l bonus). 3awdou example dyal 12 ops, 0 leaks f n=0,1,2."],
+["B","c","Parser edge cases (empty string, +3, -0, 2147483648, 1 01, quoted args); compute_disorder (n<2 gives 0); normalize_indices.","Parser edge cases (empty string, +3, -0, 2147483648, 1 01, quoted args); compute_disorder (n<2 ywelli 0); normalize_indices."],
+["S","s","Tag skeleton: parse, rank, run ops, 0 leaks, 0 Norm errors.","Tag skeleton: parse, rank, ops, 0 leaks, 0 Norm errors."]]],
+["Simple and radix v1","Simple w radix v1",[
+["A","t","Big-O counted in printed operations; selection by shortest rotation (ra or rra).","Big-O b 3adad ops li kaytb3o; selection b a9sar rotation (ra wla rra)."],
+["B","t","Radix LSD on ranks: bits, stability, passes = ceil(log2 n), ops at most 2n*passes.","Radix LSD 3la ranks: bits, stability, passes = ceil(log2 n), ops 3la l-akther 2n*passes."],
+["A","c","sort_simple.c works for n=1..500; sorted input prints nothing.","sort_simple.c khdam f n=1..500; input msorti ma ytba3 walou."],
+["B","c","Strategy dispatcher (flags to enum, default adaptive) + radix v1 (while loops, & and >>).","Dispatcher dyal strategies (flags l enum, default adaptive) + radix v1 (while, & w >>)."],
+["S","s","--simple and --complex pass checker_linux on 1000 random inputs (n=1..100).","--simple w --complex y-passiw checker_linux f 1000 input random (n=1..100)."]]],
+["Medium v1 and --bench","Medium v1 w --bench",[
+["A","t","Chunk sort: about sqrt(n) chunks on ranks, bring back the max by rb or rrb; why O(n sqrt n).","Chunk sort: ~sqrt(n) chunks 3la ranks, rj3 l max b rb wla rrb; 3lach O(n sqrt n)."],
+["B","t","stdout vs stderr; exact --bench fields.","stdout vs stderr; fields dyal --bench b diqqa."],
+["A","c","sort_medium.c v1.","sort_medium.c v1."],
+["B","c","--bench on stderr only: disorder %, strategy + class, total, 11 counters. Nothing extra without the flag.","--bench f stderr bohdo: disorder %, strategy + class, total, 11 counters. Bla flag ma kayn walou."],
+["S","s","All 3 algorithms pass the checker. First avg/max table for n=100 and n=500.","L-3 algos y-passiw checker. Awal tableau avg/max l n=100 w n=500."]]],
+["Tuning and test harness","Tuning w harness",[
+["A","t","Chunk-count tuning, shorter rotation direction, merging ra+rb into rr.","Tuning dyal 3adad chunks, ittijah a9sar, dmj ra+rb f rr."],
+["B","t","Why measure avg and max over many runs; generating a target disorder.","3lach kankhdmo avg w max f bzzaf runs; generator b disorder m7ddad."],
+["A","c","Tune Medium: under 1500 (stretch 700) at n=100, under 8000 (stretch 5500) at n=500.","Tune Medium: ta7t 1500 (stretch 700) f n=100, ta7t 8000 (stretch 5500) f n=500."],
+["B","c","Harness script (random lists, checker verdict, min/avg/max) + disorder generator + hardcoded sorts for n=2,3,5.","Script harness (lists random, verdict, min/avg/max) + generator dyal disorder + sorts hardcoded l n=2,3,5."],
+["S","s","One command prints a results table for every strategy.","Commande wa7da kat3tik tableau l koll strategy."]]],
+["Low regime and complex decision","Low regime w qarar complex",[
+["A","t","LIS via O(n^2) DP; keep the LIS in a, push the rest, reinsert at cheapest position.","LIS b DP O(n^2); khlli LIS f a, dfa3 l-bqi, w rj3o f arkhass position."],
+["B","t","Turk cost model and why its worst case is not provably O(n log n).","Cost model dyal Turk w 3lach worst case dyalo ma-mproubi-ch O(n log n)."],
+["A","c","Prototype LIS-insertion; compare with Simple at 5%, 10%, 19% disorder.","Prototype LIS-insertion; qarenha m3a Simple f 5%, 10%, 19% disorder."],
+["B","c","Read the radix numbers; prototype a cost-based greedy on a branch.","9ra arqam radix; prototype dyal cost-based greedy f branch."],
+["S","s","Decision: --complex stays radix (provable); pick the adaptive high regime from data and write the reason down.","9arar: --complex ybqa radix (mproubi); high regime dyal adaptive mn data w ktbou s-sabab."]]],
+["Adaptive and v1 freeze","Adaptive w freeze v1",[
+["B","t","Thresholds 0.2 and 0.5 as integer comparisons; what --bench prints for adaptive.","Thresholds 0.2 w 0.5 b integers; cheno ytb3 --bench f adaptive."],
+["A","t","Leak matrix method with valgrind or -fsanitize=address; Norm review.","Methode dyal leak matrix b valgrind wla -fsanitize=address; review dyal Norm."],
+["B","c","sort_adaptive.c: route by integer thresholds, report the chosen class in --bench, test the boundaries.","sort_adaptive.c: routing b thresholds integer, class f --bench, tests f 7udud."],
+["A","c","Plug LIS-insertion in as low regime; full Norm pass; leaks for every flag x n=0,1,2,3,5,100,500.","Dkhkhel LIS-insertion ka low regime; Norm kamla; leaks l koll flag x n=0,1,2,3,5,100,500."],
+["S","s","Tag v1-mandatory + 1h teach-back (each explains one of the other's modules).","Tag v1-mandatory + sa3a teach-back (koll wa7ed ycharra7 module dyal lakhor)."]]],
+["Performance day","Nhar dyal performance",[
+["A","t","Peephole optimization: cancel pa/pb and ra/rra pairs, merge ra+rb into rr.","Peephole optimization: hayyed pa/pb w ra/rra, dmj ra+rb f rr."],
+["B","t","Buffer ops before printing; printed list and counters must match.","Buffer l ops 9bl print; lista w counters khass ytabqo."],
+["A","c","Final tuning of Medium and the low regime.","Tuning final l Medium w low regime."],
+["B","c","Op buffer + optimizer with matching --bench counters.","Op buffer + optimizer m3a counters dyal --bench mtabqin."],
+["S","s","1000+ random tests per strategy, results table saved, you know which tier you hit.","1000+ test random l koll strategy, tableau m7foud, t3rfou ay tier wsslti."]]],
+["Proofs and README","Proofs w README",[
+["A","t","Upper bounds: Simple about n^2/2 + 2n, Medium about c*n*sqrt(n), space O(n).","Upper bounds: Simple ~n^2/2 + 2n, Medium ~c*n*sqrt(n), space O(n)."],
+["B","t","Radix at most 2n*ceil(log2 n); how to justify the thresholds with data.","Radix 3la l-akther 2n*ceil(log2 n); kifach t-justifi thresholds b data."],
+["A","c","README sections for your algorithms: Description, Instructions, Resources with honest AI usage.","Sections dyal README l algos dyalek: Description, Instructions, Resources m3a AI usage s7i7a."],
+["B","c","README thresholds + bounds + contributions; full error matrix; 1000-5000 numbers runtime.","README thresholds + bounds + contributions; error matrix kamla; runtime 1000-5000 numbers."],
+["S","s","First README line is italic with both logins; contributions written.","Awal ligne dyal README italic b login dyal juj; contributions mktouba."]]],
+["Bonus checker","Bonus checker",[
+["A","t","read() based line reader (your own get_next_line); silent op variants.","Line reader b read() (get_next_line dyalek); silent op variants."],
+["B","t","Makefile bonus rule and _bonus.{c,h} naming; bonus is graded only if mandatory is perfect.","Rule bonus f Makefile w smiyat _bonus.{c,h}; bonus kaytsa7a ghir ila mandatory perfect."],
+["A","c","checker_bonus.c: run the ops on stack a, print OK or KO.","checker_bonus.c: ynfedh ops 3la stack a, ytba3 OK wla KO."],
+["B","c","Instruction reader and parsing + Makefile bonus; compare with checker_linux.","Reader dyal instructions + parsing + Makefile bonus; qarenha m3a checker_linux."],
+["S","s","push_swap | checker prints OK; KO and Error cases behave; bonus files Norm clean.","push_swap | checker ytba3 OK; KO w Error khdamin; files dyal bonus Norm khdar."]]],
+["Cross-teaching and drills","Cross-teaching w drills",[
+["S","t","Re-read the other person's code line by line.","3awdou 9rraw code dyal lakhor sater b sater."],
+["A","c","Explain B's modules (about 1h); build a Q&A list (why radix is O(n log n), what disorder measures).","Charra7 modules dyal B (~sa3a); lista dyal as2ila (3lach radix O(n log n), cheno kay9is disorder)."],
+["B","c","Explain A's modules (about 1h): rotations, who frees what, how a flag is parsed.","Charra7 modules dyal A (~sa3a): rotations, chkoun kay-free chno, kifach flag kay-t-parsa."],
+["S","s","Timed modification drills: change a threshold, add an op, change the --bench format, add a flag.","Drills b wqt: beddel threshold, zid op, beddel format dyal --bench, zid flag."]]],
+["Final freeze and mock defense","Freeze final w mock defense",[
+["S","t","Re-read the subject checklist (README first line, sections, justifications, contributions).","3awd 9ra checklist dyal subject (awal ligne dyal README, sections, justifications, contributions)."],
+["A","c","Fresh clone: make fclean && make (no relink), norminette on everything including bonus.","Clone jdid: make fclean && make (bla relink), norminette 3la koll chi m3a bonus."],
+["B","c","Leak matrix again + full benchmark run with checker_linux.","Leak matrix mera okhra + benchmark kamel b checker_linux."],
+["S","s","Full mock defense (each answers about the other's code), push, check a clean clone builds. This day is also your buffer.","Mock defense kamla (koll wa7ed yjawb 3la code dyal lakhor), push, tcheckiw clone jdid kay-build. Had nhar howa buffer."]]]
+];
+var XPV={t:10,c:20,s:30};
+var BG=[["leaks","Zero Leaks","valgrind clean on every flag","0 leaks f koll flag",1],["norm","Norminette Clean","0 Norm errors, bonus included","0 Norm errors m3a bonus",1],["chk","Checker OK","checker_linux says OK everywhere","checker_linux OK f koll blassa",1],["relink","No Relink","make twice does nothing","make mrtayn ma ydir walou",1],["tiny","Small Stack Pro","3 nums in 3 ops or less, 5 in 12 or less","3 numbers f 3 ops, 5 f 12",0],["b100","Under 700 Ops","100 numbers","100 numbers",0],["b500","Under 5500 Ops","500 numbers","500 numbers",0],["bonus","Bonus Unlocked","checker day cleared","nhar checker kamel",0],["def","Defense Ready","cross-teaching done","cross-teaching kamel",0],["all","Quest Complete","all 12 days done","12 nhar kamlin",0]];
+var BM=[[3,"n3",[3]],[5,"n5",[12]],[100,"n100",[700,1500,2000]],[500,"n500",[5500,8000,12000]]];
+var RK=["Pisciner","Stack Apprentice","Pointer Wrangler","Complexity Slayer","100% Benchmark Legend"],RT=[0,.1,.3,.55,.9];
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+var S={done:{},start:iso(new Date()),log:{},bench:{n3:"",n5:"",n100:"",n500:""},bd:{},lang:"en",who:"X",strict:1,sel:0};
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);for(var k in o)S[k]=o[k]}}catch(e){}
+var msg="",ioText="",armed=false,ghOpen=false,busy=false,ghMsg="",gt=null;
+S.gh=Object.assign({owner:"",repo:"",branch:"main",path:"push_swap_progress.json",auto:0,last:null},S.gh||{});
+function save(q){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!q)sched()}
+function T(k){return UI[S.lang][k]}
+function LI(){return S.lang=="en"?0:1}
+function vis(it){return S.who=="X"||it[0]=="S"||it[0]==S.who}
+function items(i,all){var r=[];D[i][2].forEach(function(it,j){if(all||vis(it))r.push([it,i+"-"+j])});return r}
+function prog(i,all){var a=items(i,all);if(!a.length)return 1;return a.filter(function(x){return S.done[x[1]]}).length/a.length}
+function dayDone(i){return prog(i,true)==1}
+function locked(i){return S.strict&&i>0&&!dayDone(i-1)}
+function behind(i){var p=S.start.split("-");var due=new Date(+p[0],+p[1]-1,+p[2]+i,23,59,59);return !dayDone(i)&&new Date()>due}
+function dueStr(i){var p=S.start.split("-");return iso(new Date(+p[0],+p[1]-1,+p[2]+i))}
+function curDay(){for(var i=0;i<12;i++)if(!dayDone(i))return i;return 11}
+function bv(k){var v=S.bench[k];return(v===""||v==null||isNaN(+v))?null:+v}
+function earned(){var e={};for(var k in S.bd)e[k]=!!S.bd[k];
+e.tiny=bv("n3")!=null&&bv("n5")!=null&&bv("n3")<=3&&bv("n5")<=12;
+e.b100=bv("n100")!=null&&bv("n100")<700;e.b500=bv("n500")!=null&&bv("n500")<5500;
+e.bonus=dayDone(9);e.def=dayDone(10);var a=true;for(var i=0;i<12;i++)if(!dayDone(i))a=false;e.all=a;return e}
+function xpNow(){var x=0,m=0;for(var i=0;i<12;i++)items(i,false).forEach(function(p){var v=XPV[p[0][1]];m+=v;if(S.done[p[1]])x+=v});
+var e=earned();BG.forEach(function(b){m+=50;if(e[b[0]])x+=50});return[x,m]}
+function rankIdx(){var r=xpNow(),p=r[0]/r[1],k=0;RT.forEach(function(t,i){if(p>=t)k=i});return k}
+function streak(){var d=new Date(),n=0;if(!S.log[iso(d)])d.setDate(d.getDate()-1);while(S.log[iso(d)]>0){n++;d.setDate(d.getDate()-1)}return n}
+function tg(id){var i=+id.split("-")[0];if(locked(i))return;var r0=rankIdx(),k=iso(new Date());
+S.done[id]=!S.done[id];if(!S.done[id])delete S.done[id];
+S.log[k]=Math.max(0,(S.log[k]||0)+(S.done[id]?1:-1));msg="";
+if(rankIdx()>r0)msg=T("up")+RK[rankIdx()];save();render()}
+function setW(w){S.who=w;save();render()}
+function setL(l){S.lang=l;document.documentElement.lang=l=="en"?"en":"ar-MA";save();render()}
+function sel(i){S.sel=i;save();render()}
+function bdT(id){var b=BG.filter(function(x){return x[0]==id})[0];if(!b||!b[4])return;S.bd[id]=!S.bd[id];save();render()}
+function setBench(k,v){S.bench[k]=v;save();render()}
+function setStart(v){if(/^\d{4}-\d{2}-\d{2}$/.test(v)){S.start=v;save();render()}}
+function setStrict(v){S.strict=v?1:0;save();render()}
+function doExport(){var c={done:S.done,start:S.start,log:S.log,bench:S.bench,bd:S.bd};ioText=JSON.stringify(c);msg=T("cp");
+try{navigator.clipboard.writeText(ioText)}catch(e){}render();var t=document.getElementById("io");if(t)t.select()}
+function doImport(){try{var o=JSON.parse(ioText);if(!o||typeof o!="object")throw 0;
+for(var k in(o.done||{}))if(o.done[k])S.done[k]=true;
+for(var d in(o.log||{}))S.log[d]=Math.max(S.log[d]||0,+o.log[d]||0);
+for(var b in(o.bench||{}))if(S.bench[b]===""&&o.bench[b]!==""&&!isNaN(+o.bench[b]))S.bench[b]=+o.bench[b];
+for(var g in(o.bd||{}))if(o.bd[g])S.bd[g]=true;
+msg=T("imok");save()}catch(e){msg=T("imbad")}render()}
+function doReset(){if(!armed){armed=true;render();return}armed=false;S.done={};S.log={};S.bd={};S.bench={n3:"",n5:"",n100:"",n500:""};S.start=iso(new Date());S.sel=0;msg="";save();render()}
+var TK="pswap_gh_token",tokMem="";
+function tok(){try{return localStorage.getItem(TK)||tokMem}catch(e){return tokMem}}
+function setTok(v){v=v.trim();tokMem=v;try{if(v)localStorage.setItem(TK,v);else localStorage.removeItem(TK)}catch(e){}}
+function clrTok(){setTok("");ghMsg=T("cleared");render()}
+function setGh(k,v){S.gh[k]=v.trim();save(true)}
+function setAuto(v){S.gh.auto=v?1:0;save(true);render()}
+function ghToggle(v){ghOpen=v;render()}
+document.addEventListener("keydown",function(e){if(e.key=="Escape"&&ghOpen)ghToggle(false)});
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function b64e(s){return btoa(unescape(encodeURIComponent(s)))}
+function b64d(s){return decodeURIComponent(escape(atob(s.replace(/\s/g,""))))}
+function payload(){return{v:1,done:S.done,start:S.start,log:S.log,bench:S.bench,bd:S.bd}}
+function mergeIn(o){if(!o||typeof o!="object")throw new SyntaxError("x");var k;
+for(k in(o.done||{}))if(o.done[k]&&/^\d+-\d+$/.test(k))S.done[k]=true;
+for(k in(o.log||{}))if(/^\d{4}-\d{2}-\d{2}$/.test(k))S.log[k]=Math.max(S.log[k]||0,+o.log[k]||0);
+for(k in(o.bench||{})){if(!(k in S.bench))continue;var n=o.bench[k];if(n===""||n==null||isNaN(+n))continue;var c=bv(k);S.bench[k]=c==null?+n:Math.min(c,+n)}
+for(k in(o.bd||{}))if(o.bd[k]&&BG.some(function(b){return b[0]==k}))S.bd[k]=true;
+if(/^\d{4}-\d{2}-\d{2}$/.test(o.start||"")&&o.start<S.start)S.start=o.start}
+function ghURL(){var g=S.gh;return"https://api.github.com/repos/"+encodeURIComponent(g.owner)+"/"+encodeURIComponent(g.repo)+"/contents/"+g.path.split("/").map(encodeURIComponent).join("/")}
+function gh1(method,url,body){var h={Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",Authorization:"Bearer "+tok()};if(body)h["Content-Type"]="application/json";
+return fetch(url,{method:method,headers:h,cache:"no-store",body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().catch(function(){return{}}).then(function(d){return{st:r.status,d:d}})})}
+function errText(st,d){var m=d&&d.message?" ["+d.message+"]":"";
+if(st==401)return T("e401")+m;if(st==403)return T("e403")+m;
+if(st==404)return(/commit|ref/i.test((d&&d.message)||"")?T("e404b"):T("e404"))+m;
+if(st==409||st==422)return T("e409")+m;return"HTTP "+st+m}
+function ghDone(ok,m){busy=false;S.gh.last={t:new Date().toLocaleString(),ok:ok,m:m};ghMsg="";save(true);render()}
+function ghOk(){var g=S.gh;if(!g.owner||!g.repo||!g.branch||!g.path||!tok()){ghDone(false,T("fill"));return false}return true}
+function ghFail(e){ghDone(false,e&&e.st?errText(e.st,e.d||{}):(e instanceof SyntaxError?T("badf"):T("net")))}
+function ghPush(auto){if(busy||!ghOk())return;busy=true;ghMsg=T("busy");render();
+var u=ghURL(),br=S.gh.branch,sha=null;
+gh1("GET",u+"?ref="+encodeURIComponent(br)).then(function(r){
+if(r.st==200){sha=r.d.sha;try{mergeIn(JSON.parse(b64d(r.d.content)))}catch(e){}}
+else if(!(r.st==404&&!/commit|ref/i.test((r.d&&r.d.message)||"")))throw r;
+var body={message:"push_swap quest progress "+new Date().toISOString(),content:b64e(JSON.stringify(payload(),null,1)),branch:br};if(sha)body.sha=sha;
+return gh1("PUT",u,body)}).then(function(r){if(r.st!=200&&r.st!=201)throw r;ghDone(true,"commit "+((r.d.commit&&r.d.commit.sha)||"").slice(0,7)+(auto===true?" (auto)":""))}).catch(ghFail)}
+function ghPull(){if(busy||!ghOk())return;busy=true;ghMsg=T("busy");render();
+gh1("GET",ghURL()+"?ref="+encodeURIComponent(S.gh.branch)).then(function(r){if(r.st!=200)throw r;mergeIn(JSON.parse(b64d(r.d.content)));ghDone(true,T("pulled")+" ("+(r.d.sha||"").slice(0,7)+")")}).catch(ghFail)}
+function sched(){var g=S.gh;if(!g||!g.auto||!g.owner||!g.repo||!tok())return;clearTimeout(gt);gt=setTimeout(function(){ghPush(true)},2500)}
+function ghHTML(){if(!ghOpen)return"";var g=S.gh,l=g.last,t=UI[S.lang];
+var f=function(id,lab,v,ty,k){return'<div class="fl"><label for="'+id+'">'+lab+'</label><input id="'+id+'" type="'+ty+'" value="'+esc(v)+'" autocomplete="off" spellcheck="false" onchange="'+(k=="tok"?"setTok(this.value)":"setGh('"+k+"',this.value)")+'"></div>'};
+var s=ghMsg?'<div class="ghs" role="status">'+esc(ghMsg)+'</div>':l?'<div class="ghs '+(l.ok?"ok":"no")+'" role="status"><b>'+(l.ok?"OK":"ERR")+'</b> '+esc(t.last)+': '+esc(l.t)+'<br>'+esc(l.m)+'</div>':'<div class="ghs m">'+t.never+'</div>';
+return'<div class="ov" onclick="if(event.target==this)ghToggle(false)"><div class="card dlg" role="dialog" aria-modal="true" aria-label="'+t.gh+'"><h2>'+t.gh+'</h2><div class="ghw">'+t.ghW+'</div>'+f("gho",t.ghR,g.owner,"text","owner")+f("ghr",t.ghN,g.repo,"text","repo")+f("ghb",t.ghB,g.branch,"text","branch")+f("ghp",t.ghP,g.path,"text","path")+f("ghk",t.ghK,tok(),"password","tok")+'<label class="row"><input type="checkbox" '+(g.auto?"checked ":"")+'onchange="setAuto(this.checked)"> '+t.auto+'</label><div class="row" style="margin-top:10px"><button class="on" onclick="ghPush()">'+t.push+'</button><button onclick="ghPull()">'+t.pull+'</button><button onclick="clrTok()" style="border-color:var(--r)">'+t.clrT+'</button><span class="sp"></span><button onclick="ghToggle(false)">'+t.cls+'</button></div>'+s+'<div class="m" style="font-size:12px;margin-top:8px">'+t.mrg+'</div></div></div>'}
+function benchHTML(){var h="";BM.forEach(function(m){var v=bv(m[1]),th=m[2],cls="m",txt="-",w=0;
+if(v!=null){if(th.length==1){var ok=v<=th[0];cls=ok?"ok":"no";txt=ok?"OK":T("fail");w=Math.min(100,v/th[0]*100)}
+else{w=Math.min(100,v/th[2]*100);if(v<th[0]){cls="ok";txt="100%"}else if(v<th[1]){cls="md";txt="~80%"}else if(v<th[2]){cls="md";txt=T("pass")}else{cls="no";txt=T("fail")}}}
+var lim=th.length==1?("<= "+th[0]):(th[0]+" / "+th[1]+" / "+th[2]);
+h+='<div class="bn"><label for="'+m[1]+'"><b>n='+m[0]+'</b></label><input id="'+m[1]+'" type="number" min="0" value="'+(v==null?"":v)+'" onchange="setBench(\''+m[1]+'\',this.value)" aria-label="ops n='+m[0]+'"><div><div class="'+cls+'"><b>'+txt+'</b> <span class="m">'+T("lim")+' '+lim+'</span></div><div class="bar"><i style="width:'+w+'%;background:'+(cls=="no"?"var(--r)":cls=="md"?"var(--a)":"var(--g)")+'"></i></div></div></div>'});
+return h}
+function render(){var t=UI[S.lang],li=LI(),r=xpNow(),pct=Math.min(100,r[0]/r[1]*100),ri=rankIdx(),cd=curDay(),e=earned(),h="";
+var nx=ri<4?Math.max(0,Math.ceil(RT[ri+1]*r[1]-r[0])):0;
+h+='<div class="card"><div class="row"><h1>push_swap // quest<i></i></h1><span class="sp"></span><button onclick="ghToggle(true)">&#9729; Git</button><button class="'+(S.lang=="en"?"on":"")+'" onclick="setL(\'en\')">EN</button><button class="'+(S.lang=="da"?"on":"")+'" onclick="setL(\'da\')">DA</button></div><div class="m">'+t.sub+'</div>';
+h+='<div class="row" style="margin:10px 0">';["A","B","X"].forEach(function(w){h+='<button class="'+(S.who==w?"on":"")+'" onclick="setW(\''+w+'\')">'+t[w]+'</button>'});
+h+='</div><div class="row"><b style="color:var(--g)">'+RK[ri]+'</b><span class="sp"></span><span>'+r[0]+' '+t.xp+'</span><span class="m">| '+streak()+' '+t.sk+'</span></div>';
+h+='<div class="bar" style="margin:6px 0"><i style="width:'+pct+'%"></i></div><div class="m">'+(ri<4?(nx+" "+t.nx+": "+RK[ri+1]):"MAX")+'</div>';
+if(msg)h+='<div class="ok" style="margin-top:6px" role="status">&gt; '+msg+'</div>';
+h+='</div><div class="g"><div>';
+h+='<div class="card"><h2>'+t.map+'</h2><div class="map">';
+for(var i=0;i<12;i++){var c="n",d=dayDone(i),lk=locked(i),bh=behind(i),p=Math.round(prog(i,false)*100);
+if(d)c+=" done";else if(i==cd)c+=" cur";if(lk)c+=" lk";if(bh)c+=" bh";if(S.sel==i)c+=" sel";
+h+='<button class="'+c+'" onclick="sel('+i+')" aria-label="'+t.day+' '+(i+1)+'"><b>'+(lk?"&#128274;":d?"&#10003;":bh?"&#9888;":(i+1))+'</b><small>'+t.day+' '+(i+1)+'</small><small>'+p+'%</small></button>'}
+h+='</div><div class="row m" style="margin-top:10px"><label>'+t.st+' <input type="date" value="'+S.start+'" onchange="setStart(this.value)"></label><label><input type="checkbox" '+(S.strict?"checked":"")+' onchange="setStrict(this.checked)"> '+t.sr+'</label></div></div>';
+var s=S.sel;h+='<div class="card"><h2>'+t.day+' '+(s+1)+': '+D[s][li]+'</h2>';
+h+='<div class="bar"><i style="width:'+Math.round(prog(s,false)*100)+'%"></i></div>';
+if(locked(s))h+='<div class="warn">&#128274; '+t.lock+'</div>';
+if(behind(s))h+='<div class="warn">&#9888; '+t.bh+' '+dueStr(s)+'</div>';
+[["t","th"],["c","co"],["s","sy"]].forEach(function(g){var a=items(s,false).filter(function(x){return x[0][1]==g[0]});if(!a.length)return;
+h+='<h3>'+t[g[1]]+'</h3>';a.forEach(function(x){var it=x[0],id=x[1],dn=!!S.done[id];
+h+='<label class="it'+(dn?" d":"")+'"><input type="checkbox" '+(dn?"checked ":"")+(locked(s)?"disabled ":"")+'onchange="tg(\''+id+'\')"><span class="tag '+it[0]+'">'+(it[0]=="S"?"A+B":it[0])+'</span><span class="x">'+it[2+li]+'</span><em>+'+XPV[it[1]]+'</em></label>'})});
+h+='</div></div><div>';
+h+='<div class="card"><h2>'+t.bn+'</h2><div class="m">'+t.bnn+'</div>'+benchHTML()+'<div class="m" style="font-size:12px">'+t.ap+'</div></div>';
+h+='<div class="card"><h2>'+t.bdg+'</h2><div class="bg">';
+BG.forEach(function(b){var on=e[b[0]];h+='<button class="bd'+(on?" e":"")+'" onclick="bdT(\''+b[0]+'\')" '+(b[4]?"":"tabindex=\"-1\"")+'>'+(on?"&#9733; ":"&#9734; ")+b[1]+'<small>'+b[2+li]+(b[4]?" (click)":"")+'</small></button>'});
+h+='</div></div>';
+h+='<div class="card"><h2>'+t.ex+' / '+t.im+'</h2><div class="m" style="margin-bottom:6px">'+t.sync+'</div><textarea id="io" aria-label="JSON" oninput="ioText=this.value"></textarea><div class="row" style="margin-top:6px"><button onclick="doExport()">'+t.ex+'</button><button onclick="doImport()">'+t.im+'</button><span class="sp"></span><button onclick="doReset()" style="border-color:var(--r)">'+(armed?t.sure:t.rs)+'</button></div></div>';
+h+='</div></div>';
+h+=ghHTML();document.getElementById("app").innerHTML=h;var ta=document.getElementById("io");if(ta)ta.value=ioText;armed=armed&&false||armed}
+document.documentElement.lang=S.lang=="en"?"en":"ar-MA";
+render();
+</script>
+</body>
+</html>
