@@ -80,7 +80,6 @@ Each person using GitHub sync should generate their own token:
 ## Security Notes
 
 - Your Personal Access Token is stored only in your browser's `localStorage` and is never written into `index.html` or committed to GitHub.
-- If you use a shared cluster workstation, click **Clear Token** inside the GitHub Sync panel before logging out.
 - Use **Export / Import JSON** anytime as a local file backup.
 
 ## Repository Files
