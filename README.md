@@ -1,6 +1,6 @@
 # push_swap — 12-Day Sprint Tracker (1337 / 42 Common Core)
 
-**Live App:** [https://zgourrag.github.io/push-swap-12day-sprint/]
+**Live App:** http://zakaryae.me/1337-push-swap-tracker/
 
 ## Overview
 
