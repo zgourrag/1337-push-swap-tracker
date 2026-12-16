@@ -75,8 +75,7 @@ Each person using GitHub sync should generate their own token:
 - **Before coding:** Click **Pull from Git** so your browser loads any tasks your teammate completed.
 - **After coding:** Click **Push Progress to Git** to commit your updated checklist and benchmark scores.
 
----
-
+--- 
 ## Security Notes
 
 - Your Personal Access Token is stored only in your browser's `localStorage` and is never written into `index.html` or committed to GitHub.
